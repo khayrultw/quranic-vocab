@@ -24,5 +24,9 @@ fun Navigation() {
         composable(Screen.Learn.route) {
             LearnScreen(navController = navController)
         }
+
+        composable(Screen.Review.route) {
+            PracticeScreen(navController = navController, reviewMode = true)
+        }
     }
 }

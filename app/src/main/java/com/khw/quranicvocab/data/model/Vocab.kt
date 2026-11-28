@@ -11,7 +11,11 @@ data class Vocab(
     val meanings: String,
     val priority: Priority = Priority.MEDIUM,
     val status: Boolean = false,
-    val backup: Boolean = false
+    val backup: Boolean = false,
+    val dueAtEpochMillis: Long? = null,
+    val repetitions: Int = 0,
+    val lastReviewedAtEpochMillis: Long? = null,
+    val learnedAtEpochMillis: Long? = null
 )
 
 enum class Priority {

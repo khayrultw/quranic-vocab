@@ -10,4 +10,13 @@
     <string name="next">Next</string>
     <string name="repeat">Repeat</string>
     <string name="learn">Learn</string>
+    <string name="review">Review</string>
+    <string name="practice_target">Practice target</string>
+    <string name="learn_target">Learn target</string>
+    <string name="search_vocabulary">Search vocabulary</string>
+    <string name="all">All</string>
+    <string name="learned">Learned</string>
+    <string name="new_words">New</string>
+    <string name="offline_settings">Offline settings</string>
+    <string name="saved_targets">Saved targets</string>
 </resources>

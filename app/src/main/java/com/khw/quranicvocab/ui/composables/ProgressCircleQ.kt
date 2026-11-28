@@ -20,7 +20,8 @@ fun ProgressCircleQ(
     current: Int,
     total: Int
 ) {
-    val progress: Float = 1.0f * current / total
+    val safeTotal = total.coerceAtLeast(1)
+    val progress = (current.toFloat() / safeTotal).coerceIn(0f, 1f)
     Box(
         contentAlignment = Alignment.Center,
         modifier = Modifier.size(90.dp)

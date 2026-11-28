@@ -1,55 +1,66 @@
 package com.khw.quranicvocab
 
 import android.app.Application
+import com.khw.quranicvocab.core.di.appModule
+import com.khw.quranicvocab.core.di.repositoryModule
+import com.khw.quranicvocab.core.di.viewModelModule
 import com.khw.quranicvocab.data.model.Vocab
 import com.khw.quranicvocab.data.repo.VocabRepo
-import dagger.hilt.android.HiltAndroidApp
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
+import org.koin.android.ext.android.inject
+import org.koin.android.ext.koin.androidContext
+import org.koin.core.component.KoinComponent
+import org.koin.core.context.startKoin
 import java.io.BufferedReader
 import java.io.InputStreamReader
-import javax.inject.Inject
+import java.nio.charset.StandardCharsets
+import android.util.Log
 
-@HiltAndroidApp
-class MyApp: Application() {
+class MyApp : Application(), KoinComponent {
 
-    @Inject
-    lateinit var repo: VocabRepo
+    private val repo: VocabRepo by inject()
 
     override fun onCreate() {
         super.onCreate()
-        val `is` = resources.openRawResource(R.raw.vocabs)
-        val reader = BufferedReader(InputStreamReader(`is`))
-        val ioScope = CoroutineScope(SupervisorJob())
 
+        startKoin {
+            androidContext(this@MyApp)
+            modules(appModule, repositoryModule, viewModelModule)
+        }
 
-        ioScope.launch(Dispatchers.IO) {
-            repo.clear()
-            while (true) {
-                try {
-                    reader.readLine()?.also {
-                        val wp = it.split("#")
-                        if(wp.size == 3) {
-                            vocabs[wp[1]] = wp[2]
-                            val vocab = Vocab(id = wp[0].toInt(), word = wp[1], meanings = wp[2])
-                            repo.insert(vocab)
+        CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
+            val seeded = mutableListOf<Vocab>()
+            resources.openRawResource(R.raw.vocabs).use { input ->
+                BufferedReader(InputStreamReader(input, StandardCharsets.UTF_8)).useLines { lines ->
+                    lines.forEach { line ->
+                        val parts = line.split("#")
+                        if (parts.size == 3) {
+                            val id = parts[0].toIntOrNull()
+                            if (id != null && parts[1].isNotBlank() && parts[2].isNotBlank()) {
+                                seeded += Vocab(id = id, word = parts[1], meanings = parts[2])
+                            } else {
+                                Log.w(TAG, "Skipping malformed vocabulary line")
+                            }
                         }
-                    } ?: break
-                } catch (e: Exception) {
-                    e.printStackTrace()
-                    throw e
+                    }
                 }
             }
-            `is`.close()
+            try {
+                repo.seedAll(seeded)
+                vocabs.clear()
+                seeded.forEach { vocabs[it.word] = it.meanings }
+            } catch (error: Throwable) {
+                Log.e(TAG, "Could not initialize bundled vocabulary", error)
+            }
         }
     }
 
     companion object {
-        init {
-            System.loadLibrary("quranicvocab")
-        }
+        private const val TAG = "QuranicVocab"
+
         var vocabs = mutableMapOf<String, String>()
     }
 }

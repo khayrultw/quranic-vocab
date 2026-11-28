@@ -13,6 +13,7 @@ import com.khw.quranicvocab.R
 sealed class Screen(val route: String, @StringRes val resId: Int) {
     data object Home: Screen("home", R.string.home)
     data object Practice: Screen("practice", R.string.practice)
+    data object Review: Screen("review", R.string.review)
     data object Learn: Screen("learn", R.string.learn)
 }
 
@@ -21,7 +22,7 @@ sealed class NestedScreen(
     @StringRes val resId: Int,
     @DrawableRes val icon:  Int
 ) {
-    data object Home: NestedScreen("home", R.string.profile, R.drawable.ic_home)
+    data object Home: NestedScreen("home", R.string.home, R.drawable.ic_home)
     data object Vocabs: NestedScreen("vocabs", R.string.vocabs, R.drawable.ic_list)
-    data object Profile: NestedScreen("practice", R.string.profile, R.drawable.ic_profile)
+    data object Profile: NestedScreen("profile", R.string.profile, R.drawable.ic_profile)
 }
